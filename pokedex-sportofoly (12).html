@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pokédex Sportofoly</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --screen-bg: #0a0f1e;
+    --screen-inner: #111827;
+    --c-commun:     #D1D5DB;
+    --c-super:      #93C5FD;
+    --c-hyper:      #C4B5FD;
+    --c-master:     #FCD34D;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: #1a0a0a;
+    min-height: 100vh;
+    display: flex; align-items: flex-start; justify-content: center;
+    padding: 16px;
+    background-image:
+      radial-gradient(ellipse at 20% 20%, rgba(227,53,13,0.15) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 80%, rgba(255,215,0,0.08) 0%, transparent 50%);
+  }
+
+  .pokedex {
+    width: 100%; max-width: 480px;
+    background: linear-gradient(160deg, #CC2200 0%, #9B1A00 100%);
+    border-radius: 20px 20px 24px 24px;
+    padding: 16px 16px 20px;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.1);
+    border: 2px solid #7a1000; position: relative;
+  }
+  .pokedex::before {
+    content: ''; position: absolute; left: 0; right: 0; top: 72px;
+    height: 6px; background: #7a1000; z-index: 1;
+  }
+
+  /* TOP BAR */
+  .top-bar { display:flex;align-items:center;gap:10px;margin-bottom:14px;position:relative;z-index:2; }
+  .pokeball-btn {
+    width:40px;height:40px;border-radius:50%;
+    background:conic-gradient(#fff 0deg 180deg,#E3350D 180deg 360deg);
+    border:3px solid #111;
+    box-shadow:0 0 0 2px rgba(255,255,255,0.2),2px 2px 6px rgba(0,0,0,0.4);
+    position:relative;flex-shrink:0;
+  }
+  .pokeball-btn::after{content:'';width:12px;height:12px;background:#fff;border:2px solid #111;border-radius:50%;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);}
+  .pokeball-btn::before{content:'';position:absolute;left:0;right:0;top:50%;height:2px;background:#111;transform:translateY(-50%);}
+  .lights{display:flex;gap:5px;align-items:center;}
+  .light{border-radius:50%;border:2px solid rgba(0,0,0,0.3);}
+  .light-blue{width:14px;height:14px;background:#3B82F6;box-shadow:0 0 6px #3B82F6;}
+  .light-red{width:10px;height:10px;background:#EF4444;}
+  .light-yellow{width:10px;height:10px;background:#FFD700;}
+  .light-green{width:10px;height:10px;background:#22C55E;}
+  .title-block{margin-left:auto;text-align:right;}
+  .game-title{font-family:'Press Start 2P',monospace;font-size:8px;color:#FFD700;text-shadow:0 0 8px rgba(255,215,0,0.4);line-height:1.6;}
+  .game-sub{font-size:10px;color:rgba(255,255,255,0.5);font-weight:600;}
+
+  /* TEAM SELECTOR */
+  .team-selector{display:flex;gap:6px;margin-bottom:10px;position:relative;z-index:2;align-items:center;}
+  .team-btn{flex:1;padding:6px 4px;border-radius:10px;border:2px solid rgba(255,255,255,0.15);background:rgba(0,0,0,0.3);color:rgba(255,255,255,0.5);font-family:'Nunito',sans-serif;font-size:9px;font-weight:700;cursor:pointer;transition:all 0.2s;text-align:center;display:flex;flex-direction:column;align-items:center;gap:3px;}
+  .team-btn.active{border-color:#FFD700;background:rgba(255,215,0,0.12);color:#FFD700;box-shadow:0 0 10px rgba(255,215,0,0.2);}
+  .team-btn img{width:36px;height:36px;image-rendering:pixelated;filter:drop-shadow(0 1px 3px rgba(0,0,0,0.5));transition:filter 0.2s;}
+  .team-btn:not(.active) img{filter:grayscale(0.6) brightness(0.7);}
+  .team-btn.active img{filter:drop-shadow(0 0 6px rgba(255,215,0,0.5));}
+  .team-add-btn{width:38px;height:38px;border-radius:50%;border:2px dashed rgba(255,255,255,0.25);background:rgba(0,0,0,0.25);color:rgba(255,255,255,0.4);font-size:20px;font-weight:700;cursor:pointer;transition:all 0.2s;display:flex;align-items:center;justify-content:center;flex-shrink:0;line-height:1;}
+  .team-add-btn:hover{border-color:#FFD700;color:#FFD700;background:rgba(255,215,0,0.1);}
+  .team-add-btn.hidden{display:none;}
+
+  /* CATEGORY NAV */
+  .cat-nav{display:flex;gap:4px;margin-bottom:10px;position:relative;z-index:2;}
+  .cat-btn{flex:1;padding:7px 2px;border-radius:8px;border:2px solid rgba(0,0,0,0.3);background:rgba(0,0,0,0.35);color:rgba(255,255,255,0.45);font-family:'Nunito',sans-serif;font-size:9px;font-weight:800;cursor:pointer;transition:all 0.18s;text-align:center;line-height:1.4;}
+  .cat-btn .cat-icon{display:block;font-size:16px;margin-bottom:2px;}
+  .cat-btn:hover{background:rgba(255,255,255,0.08);color:#fff;}
+  .cat-btn.active{border-color:#FFD700;background:rgba(255,215,0,0.18);color:#FFD700;box-shadow:0 0 10px rgba(255,215,0,0.2);}
+
+  /* SCREEN */
+  .screen{background:var(--screen-bg);border-radius:12px;border:3px solid #111;box-shadow:inset 0 2px 12px rgba(0,0,0,0.8),0 2px 0 rgba(255,255,255,0.05);overflow:hidden;position:relative;z-index:2;margin-bottom:14px;}
+  .screen-inner{padding:12px;}
+
+  /* HUD */
+  .hud{background:var(--screen-inner);border-radius:8px;padding:10px 14px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;border:1px solid rgba(255,255,255,0.05);}
+  .hud-label{font-family:'Press Start 2P',monospace;font-size:6px;color:rgba(255,255,255,0.3);letter-spacing:1px;margin-bottom:4px;}
+  .hud-score{font-family:'Press Start 2P',monospace;font-size:13px;color:#FFD700;text-shadow:0 0 12px rgba(255,215,0,0.5);letter-spacing:1px;}
+  .hud-score.pulse{animation:scorePulse 0.4s ease;}
+  @keyframes scorePulse{0%{transform:scale(1);}50%{transform:scale(1.1);color:#fff;}100%{transform:scale(1);}}
+  .hud-right{text-align:right;}
+  .hud-stat{font-size:10px;color:rgba(255,255,255,0.4);line-height:1.8;font-weight:600;}
+  .hud-stat span{color:rgba(255,255,255,0.8);}
+
+  /* PANELS */
+  .panel{display:none;} .panel.active{display:block;}
+
+  /* ── POKÉMON PANEL ── */
+  .filter-tabs{display:flex;gap:4px;margin-bottom:8px;}
+  .filter-tab{flex:1;padding:4px 2px;border-radius:6px;border:1px solid rgba(255,255,255,0.1);background:transparent;color:rgba(255,255,255,0.4);font-family:'Nunito',sans-serif;font-size:9px;font-weight:700;cursor:pointer;transition:all 0.15s;text-align:center;}
+  .ft-all       {border-color:rgba(255,255,255,0.4);color:#fff;background:rgba(255,255,255,0.08);}
+  .ft-commun    {border-color:var(--c-commun);color:var(--c-commun);background:rgba(209,213,219,0.1);}
+  .ft-super     {border-color:var(--c-super);color:var(--c-super);background:rgba(147,197,253,0.1);}
+  .ft-hyper     {border-color:var(--c-hyper);color:var(--c-hyper);background:rgba(196,181,253,0.1);}
+  .ft-master    {border-color:var(--c-master);color:var(--c-master);background:rgba(252,211,77,0.1);}
+
+  .poke-grid-wrapper{max-height:210px;overflow-y:auto;padding-right:2px;}
+  .poke-grid-wrapper::-webkit-scrollbar{width:3px;}
+  .poke-grid-wrapper::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.15);border-radius:2px;}
+  .poke-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;min-height:80px;}
+
+  .poke-card{background:var(--screen-inner);border-radius:8px;padding:5px 3px 4px;text-align:center;border:1px solid rgba(255,255,255,0.06);position:relative;animation:popIn 0.35s cubic-bezier(0.34,1.56,0.64,1);}
+  .poke-card.commun    {border-color:rgba(209,213,219,0.3);}
+  .poke-card.super     {border-color:rgba(147,197,253,0.45);box-shadow:0 0 6px rgba(147,197,253,0.15);}
+  .poke-card.hyper     {border-color:rgba(196,181,253,0.55);box-shadow:0 0 8px rgba(196,181,253,0.2);}
+  .poke-card.master    {border-color:rgba(252,211,77,0.6);box-shadow:0 0 10px rgba(252,211,77,0.25);}
+  @keyframes popIn{0%{transform:scale(0) rotate(-10deg);opacity:0;}60%{transform:scale(1.15) rotate(2deg);}100%{transform:scale(1) rotate(0);opacity:1;}}
+
+  .rarity-pip{width:5px;height:5px;border-radius:50%;position:absolute;top:4px;right:4px;}
+  .poke-card.commun .rarity-pip{background:var(--c-commun);}
+  .poke-card.super  .rarity-pip{background:var(--c-super);box-shadow:0 0 4px var(--c-super);}
+  .poke-card.hyper  .rarity-pip{background:var(--c-hyper);box-shadow:0 0 4px var(--c-hyper);}
+  .poke-card.master .rarity-pip{background:var(--c-master);box-shadow:0 0 6px var(--c-master);}
+
+  .poke-img{width:48px;height:48px;image-rendering:pixelated;display:block;margin:0 auto;filter:drop-shadow(0 2px 4px rgba(0,0,0,0.5));}
+  .poke-name{font-size:7px;font-weight:700;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .poke-card.commun .poke-name{color:#4ade80;}
+  .poke-card.super  .poke-name{color:#60a5fa;}
+  .poke-card.hyper  .poke-name{color:#c084fc;}
+  .poke-card.master .poke-name{color:#fbbf24;}
+  .poke-xp{font-family:'Press Start 2P',monospace;font-size:5px;margin-top:2px;}
+  .poke-card.commun .poke-xp{color:#4ade80;}
+  .poke-card.super  .poke-xp{color:#60a5fa;}
+  .poke-card.hyper  .poke-xp{color:#c084fc;}
+  .poke-card.master .poke-xp{color:#fbbf24;}
+
+  .empty-screen{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 0;color:rgba(255,255,255,0.15);}
+  .empty-screen .eb{font-size:32px;margin-bottom:8px;opacity:0.3;}
+  .empty-screen p{font-family:'Press Start 2P',monospace;font-size:7px;text-align:center;line-height:1.8;}
+
+  /* ── BADGES PANEL ── */
+  .badges-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:4px 0;}
+  .badge-card{background:var(--screen-inner);border-radius:10px;padding:8px 4px 6px;text-align:center;border:1px solid rgba(255,255,255,0.06);cursor:pointer;transition:all 0.18s;position:relative;user-select:none;}
+  .badge-card:hover{background:rgba(255,255,255,0.05);transform:translateY(-1px);}
+  .badge-card:active{transform:scale(0.95);}
+  .badge-card.owned{border-color:#FFD700;box-shadow:0 0 10px rgba(255,215,0,0.3);background:rgba(255,215,0,0.08);cursor:default;}
+  .badge-card.owned::after{content:'✓';position:absolute;top:4px;right:6px;font-size:10px;color:#FFD700;font-weight:900;}
+  .badge-svg{width:44px;height:44px;display:block;margin:0 auto 4px;transition:filter 0.2s;}
+  .badge-svg svg{width:44px;height:44px;}
+  .badge-card:not(.owned) .badge-svg{filter:grayscale(1) brightness(0.35);}
+  .badge-name{font-size:7px;font-weight:700;color:rgba(255,255,255,0.5);line-height:1.3;}
+  .badge-card.owned .badge-name{color:#FFD700;}
+  .badge-pts{font-family:'Press Start 2P',monospace;font-size:5px;color:rgba(255,255,255,0.2);margin-top:2px;}
+  .badge-card.owned .badge-pts{color:rgba(255,215,0,0.55);}
+  .badges-summary{margin-top:8px;background:var(--screen-inner);border-radius:8px;padding:8px 12px;display:flex;align-items:center;justify-content:space-between;border:1px solid rgba(255,255,255,0.05);}
+  .badges-count{font-size:11px;color:rgba(255,255,255,0.4);font-weight:700;}
+  .badges-count span{color:#FFD700;}
+  .badges-xp{font-family:'Press Start 2P',monospace;font-size:8px;color:#FFD700;}
+
+  /* ── BONUS/MALUS PANEL ── */
+  .bm-panel{display:flex;flex-direction:column;gap:10px;padding:4px 0;}
+  .bm-row{display:flex;gap:10px;}
+  .bm-card{flex:1;background:var(--screen-inner);border-radius:12px;padding:18px 10px;text-align:center;border:2px solid transparent;cursor:pointer;transition:all 0.18s;user-select:none;display:flex;flex-direction:column;align-items:center;gap:8px;}
+  .bm-card:active{transform:scale(0.95);}
+  .bm-card.bonus-card{border-color:rgba(34,197,94,0.4);}
+  .bm-card.bonus-card:hover{background:rgba(34,197,94,0.1);border-color:#22C55E;box-shadow:0 0 16px rgba(34,197,94,0.25);}
+  .bm-card.malus-card{border-color:rgba(239,68,68,0.4);}
+  .bm-card.malus-card:hover{background:rgba(239,68,68,0.1);border-color:#EF4444;box-shadow:0 0 16px rgba(239,68,68,0.25);}
+  .bm-icon{font-size:42px;line-height:1;}
+  .bm-label{font-family:'Press Start 2P',monospace;font-size:8px;line-height:1.6;}
+  .bm-card.bonus-card .bm-label{color:#22C55E;}
+  .bm-card.malus-card .bm-label{color:#EF4444;}
+  .bm-value{font-family:'Press Start 2P',monospace;font-size:11px;}
+  .bm-card.bonus-card .bm-value{color:#4ADE80;}
+  .bm-card.malus-card .bm-value{color:#F87171;}
+  .bm-history{background:var(--screen-inner);border-radius:8px;padding:8px 10px;border:1px solid rgba(255,255,255,0.05);max-height:80px;overflow-y:auto;}
+  .bm-history::-webkit-scrollbar{width:3px;}
+  .bm-history::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.1);border-radius:2px;}
+  .bm-history-title{font-size:9px;font-weight:800;color:rgba(255,255,255,0.3);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;}
+  .bm-entry{font-size:10px;font-weight:700;padding:2px 0;border-bottom:1px solid rgba(255,255,255,0.04);display:flex;justify-content:space-between;animation:popIn 0.25s ease;}
+  .bm-entry.bonus{color:#4ADE80;}
+  .bm-entry.malus{color:#F87171;}
+  .bm-empty{font-size:10px;color:rgba(255,255,255,0.2);text-align:center;padding:6px 0;}
+
+  /* ── DRESSEURS ── */
+  .coming-soon{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px 0;gap:10px;color:rgba(255,255,255,0.2);}
+  .coming-soon .cs-icon{font-size:40px;opacity:0.3;}
+  .coming-soon p{font-family:'Press Start 2P',monospace;font-size:7px;text-align:center;line-height:2;}
+
+  /* BOTTOM CONTROLS */
+  .controls-section{background:#8B1A00;border-radius:10px;padding:10px;position:relative;z-index:2;border:1px solid rgba(0,0,0,0.3);}
+  .controls-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+  .controls-title{font-family:'Press Start 2P',monospace;font-size:6px;color:rgba(255,255,255,0.4);letter-spacing:1px;}
+  .reset-btn{background:rgba(0,0,0,0.3);border:1px solid rgba(255,255,255,0.1);border-radius:6px;padding:4px 8px;font-size:9px;color:rgba(255,255,255,0.4);cursor:pointer;font-family:'Nunito',sans-serif;font-weight:700;transition:all 0.15s;}
+  .reset-btn:hover{color:#fff;border-color:rgba(255,255,255,0.3);}
+
+  .ctrl-panel{display:none;} .ctrl-panel.active{display:block;}
+  .hidden{display:none!important;}
+
+  /* Pokémon ctrl */
+  .rarity-group{margin-bottom:6px;}
+  .rarity-label{font-size:8px;font-weight:800;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;display:flex;align-items:center;gap:5px;}
+  .rarity-label.commun{color:#4ade80;}
+  .rarity-label.super {color:#60a5fa;}
+  .rarity-label.hyper {color:#c084fc;}
+  .rarity-label.master{color:#fbbf24;}
+  .rarity-label::after{content:'';flex:1;height:1px;background:currentColor;opacity:0.2;}
+  .capture-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:2px;}
+  .cap-btn{background:rgba(0,0,0,0.35);border-radius:7px;padding:5px 2px;cursor:pointer;border:1px solid rgba(255,255,255,0.07);text-align:center;transition:all 0.15s;font-family:'Nunito',sans-serif;position:relative;overflow:hidden;}
+  .cap-btn:hover{background:rgba(255,255,255,0.08);transform:translateY(-1px);}
+  .cap-btn:active{transform:scale(0.95);}
+  .cap-btn.captured{opacity:0.6;cursor:default;transform:none!important;}
+  .cap-btn.captured::after{content:'✓';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:20px;color:#22C55E;background:rgba(0,0,0,0.5);border-radius:6px;}
+  .cap-img{width:36px;height:36px;image-rendering:pixelated;display:block;margin:0 auto;filter:grayscale(1) brightness(0.4);transition:filter 0.3s;}
+  .cap-btn.captured .cap-img{filter:drop-shadow(0 1px 3px rgba(0,0,0,0.5));}
+  .cap-name{font-size:7px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .cap-btn.commun .cap-name{color:#4ade80;}
+  .cap-btn.super  .cap-name{color:#60a5fa;}
+  .cap-btn.hyper  .cap-name{color:#c084fc;}
+  .cap-btn.master .cap-name{color:#fbbf24;}
+  .cap-xp{font-family:'Press Start 2P',monospace;font-size:5px;margin-top:1px;}
+  .cap-btn.commun .cap-xp{color:#4ade80;}
+  .cap-btn.super  .cap-xp{color:#60a5fa;}
+  .cap-btn.hyper  .cap-xp{color:#c084fc;}
+  .cap-btn.master .cap-xp{color:#fbbf24;}
+  .controls-scroll{max-height:280px;overflow-y:auto;padding-right:2px;}
+  .controls-scroll::-webkit-scrollbar{width:3px;}
+  .controls-scroll::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.1);border-radius:2px;}
+
+  /* Badge ctrl */
+  .badge-ctrl-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;}
+  .badge-ctrl-btn{background:rgba(0,0,0,0.35);border-radius:8px;padding:8px 4px;cursor:pointer;border:1px solid rgba(255,255,255,0.08);text-align:center;transition:all 0.15s;font-family:'Nunito',sans-serif;position:relative;}
+  .badge-ctrl-btn:hover{background:rgba(255,215,0,0.1);border-color:rgba(255,215,0,0.4);}
+  .badge-ctrl-btn:active{transform:scale(0.95);}
+  .badge-ctrl-btn.awarded{opacity:0.35;cursor:default;}
+  .badge-ctrl-btn.awarded::after{content:'✓';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:20px;color:#FFD700;background:rgba(0,0,0,0.5);border-radius:7px;}
+  .badge-ctrl-svg{width:32px;height:32px;display:block;margin:0 auto;transition:filter 0.2s;}
+  .badge-ctrl-svg svg{width:32px;height:32px;}
+  .badge-ctrl-btn:not(.awarded) .badge-ctrl-svg{filter:grayscale(1) brightness(0.35);}
+  .badge-ctrl-name{font-size:7px;color:rgba(255,255,255,0.5);font-weight:700;margin-top:3px;}
+  .badge-ctrl-pts{font-family:'Press Start 2P',monospace;font-size:5px;color:rgba(255,215,0,0.4);margin-top:1px;}
+
+  /* BM ctrl */
+  .bm-ctrl{display:flex;gap:10px;}
+  .bm-ctrl-btn{flex:1;padding:14px 8px;border-radius:10px;cursor:pointer;text-align:center;font-family:'Nunito',sans-serif;font-size:13px;font-weight:800;transition:all 0.15s;border:2px solid transparent;}
+  .bm-ctrl-btn.bonus-ctrl{background:rgba(34,197,94,0.15);border-color:rgba(34,197,94,0.3);color:#4ADE80;}
+  .bm-ctrl-btn.bonus-ctrl:hover{background:rgba(34,197,94,0.25);border-color:#22C55E;transform:translateY(-1px);}
+  .bm-ctrl-btn.malus-ctrl{background:rgba(239,68,68,0.15);border-color:rgba(239,68,68,0.3);color:#F87171;}
+  .bm-ctrl-btn.malus-ctrl:hover{background:rgba(239,68,68,0.25);border-color:#EF4444;transform:translateY(-1px);}
+  .bm-ctrl-btn:active{transform:scale(0.95)!important;}
+  .bm-ctrl-icon{font-size:28px;display:block;margin-bottom:6px;}
+  .bm-ctrl-val{font-family:'Press Start 2P',monospace;font-size:7px;display:block;margin-top:4px;}
+
+  /* FLOAT XP */
+  .float-xp{position:fixed;font-family:'Press Start 2P',monospace;font-size:11px;pointer-events:none;z-index:9999;animation:floatUp 1.4s ease forwards;white-space:nowrap;}
+  .float-xp.commun{color:#D1D5DB;text-shadow:0 0 8px rgba(209,213,219,0.6);}
+  .float-xp.super {color:#93C5FD;text-shadow:0 0 8px rgba(147,197,253,0.6);}
+  .float-xp.hyper {color:#C4B5FD;text-shadow:0 0 8px rgba(196,181,253,0.6);}
+  .float-xp.master{color:#FCD34D;text-shadow:0 0 10px rgba(252,211,77,0.8);}
+  .float-xp.badge {color:#FFD700;text-shadow:0 0 8px rgba(255,215,0,0.6);}
+  .float-xp.bonus {color:#4ADE80;text-shadow:0 0 8px rgba(74,222,128,0.6);}
+  .float-xp.malus {color:#F87171;text-shadow:0 0 8px rgba(248,113,113,0.6);}
+  @keyframes floatUp{0%{opacity:1;transform:translateY(0) scale(1);}20%{transform:translateY(-10px) scale(1.2);}100%{opacity:0;transform:translateY(-70px) scale(0.8);}}
+</style>
+</head>
+<body>
+<div class="pokedex">
+
+  <div class="top-bar">
+    <div class="pokeball-btn"></div>
+    <div class="lights">
+      <div class="light light-blue"></div>
+      <div class="light light-red"></div>
+      <div class="light light-yellow"></div>
+      <div class="light light-green"></div>
+    </div>
+    <div class="title-block">
+      <div class="game-title">SPORTOFOLY</div>
+      <div class="game-sub">Pokédex</div>
+    </div>
+  </div>
+
+  <div class="team-selector" id="teamSelector">
+    <button class="team-btn active" id="tbtn1" onclick="selectTeam(1,this)">
+      <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png" alt="Pikachu">
+      Équipe 1
+    </button>
+    <button class="team-btn" id="tbtn2" onclick="selectTeam(2,this)">
+      <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/133.png" alt="Évoli">
+      Équipe 2
+    </button>
+    <button class="team-btn hidden" id="tbtn3" onclick="selectTeam(3,this)">
+      <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/4.png" alt="Salamèche">
+      Équipe 3
+    </button>
+    <button class="team-btn hidden" id="tbtn4" onclick="selectTeam(4,this)">
+      <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/7.png" alt="Carapuce">
+      Équipe 4
+    </button>
+    <button class="team-add-btn" id="teamAddBtn" onclick="addTeam()" title="Ajouter une équipe">+</button>
+  </div>
+
+  <div class="cat-nav">
+    <button class="cat-btn active" onclick="selectCat('pokemon',this)">
+<span class="cat-icon"><svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg" style="width:20px;height:20px;vertical-align:middle;display:inline-block"><circle cx="10" cy="10" r="9" fill="#fff" stroke="#222" stroke-width="1.5"/><path d="M1 10 Q1 1 10 1 Q19 1 19 10Z" fill="#e3350d"/><line x1="1" y1="10" x2="19" y2="10" stroke="#222" stroke-width="1.5"/><circle cx="10" cy="10" r="3.5" fill="#fff" stroke="#222" stroke-width="1.5"/><circle cx="10" cy="10" r="1.5" fill="#ddd"/></svg></span>Pokémon
+    </button>
+    <button class="cat-btn" onclick="selectCat('badges',this)">
+      <span class="cat-icon">🏅</span>Badges
+    </button>
+    <button class="cat-btn" onclick="selectCat('bonusmalus',this)">
+      <span class="cat-icon">⚡</span>Bonus/Malus
+    </button>
+    <button class="cat-btn" onclick="selectCat('dresseurs',this)">
+      <span class="cat-icon">🧢</span>Dresseurs
+    </button>
+  </div>
+
+  <div class="screen">
+    <div class="screen-inner">
+
+      <div class="hud">
+        <div>
+          <div class="hud-label">SCORE TOTAL</div>
+          <div class="hud-score" id="scoreDisplay">0 XP</div>
+        </div>
+        <div class="hud-right" id="hudStats"></div>
+      </div>
+
+      <!-- POKÉMON -->
+      <div class="panel active" id="panel-pokemon">
+        <div class="filter-tabs">
+          <button class="filter-tab ft-all"    onclick="setFilter('all',this)">Tous</button>
+          <button class="filter-tab"           onclick="setFilter('commun',this)" id="ft-commun"></button>
+          <button class="filter-tab"           onclick="setFilter('super',this)"  id="ft-super"></button>
+          <button class="filter-tab"           onclick="setFilter('hyper',this)"  id="ft-hyper"></button>
+          <button class="filter-tab"           onclick="setFilter('master',this)" id="ft-master"></button>
+        </div>
+        <div class="poke-grid-wrapper">
+          <div class="poke-grid" id="capturedGrid"></div>
+        </div>
+      </div>
+
+      <!-- BADGES -->
+      <div class="panel" id="panel-badges">
+        <div class="badges-grid" id="badgesGrid"></div>
+        <div class="badges-summary">
+          <div class="badges-count">Badges : <span id="badgeCount">0</span>/8</div>
+          <div class="badges-xp" id="badgeXPDisplay">0 XP</div>
+        </div>
+      </div>
+
+      <!-- BONUS/MALUS -->
+      <div class="panel" id="panel-bonusmalus">
+        <div class="bm-panel">
+          <div class="bm-row">
+            <div class="bm-card bonus-card" onclick="applyBM('bonus',this)">
+              <div class="bm-icon">⭐</div>
+              <div class="bm-label">BONUS</div>
+              <div class="bm-value">+100 000</div>
+            </div>
+            <div class="bm-card malus-card" onclick="applyBM('malus',this)">
+              <div class="bm-icon">💀</div>
+              <div class="bm-label">MALUS</div>
+              <div class="bm-value">−100 000</div>
+            </div>
+          </div>
+          <div class="bm-history">
+            <div class="bm-history-title">Historique</div>
+            <div id="bmHistory"><div class="bm-empty">Aucun bonus/malus</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DRESSEURS -->
+      <div class="panel" id="panel-dresseurs">
+        <div class="coming-soon">
+          <div class="cs-icon">🧢</div>
+          <p>Dresseurs<br>à venir !</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- CONTROLS -->
+  <div class="controls-section">
+    <div class="controls-header">
+      <span class="controls-title" id="ctrlTitle">CAPTURER UN POKÉMON</span>
+      <button class="reset-btn" onclick="resetTeam()">↺ Reset</button>
+    </div>
+
+    <div class="ctrl-panel active" id="ctrl-pokemon">
+      <div class="controls-scroll" id="controlsScroll"></div>
+    </div>
+    <div class="ctrl-panel" id="ctrl-badges">
+      <div class="badge-ctrl-grid" id="badgeCtrlGrid"></div>
+    </div>
+    <div class="ctrl-panel" id="ctrl-bonusmalus">
+      <div class="bm-ctrl">
+        <button class="bm-ctrl-btn bonus-ctrl" onclick="applyBM('bonus',this)">
+          <span class="bm-ctrl-icon">⭐</span>BONUS
+          <span class="bm-ctrl-val">+100 000 XP</span>
+        </button>
+        <button class="bm-ctrl-btn malus-ctrl" onclick="applyBM('malus',this)">
+          <span class="bm-ctrl-icon">💀</span>MALUS
+          <span class="bm-ctrl-val">−100 000 XP</span>
+        </button>
+      </div>
+    </div>
+    <div class="ctrl-panel" id="ctrl-dresseurs">
+      <div class="bm-empty" style="color:rgba(255,255,255,0.2);font-size:11px;text-align:center;padding:14px 0;">
+        Disponible prochainement
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+
+// ── SVG BALLS ──────────────────────────────────────────────
+const BALL_SVG = {
+  commun:  `<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg" style="width:16px;height:16px;vertical-align:middle;display:inline-block"><circle cx="10" cy="10" r="9" fill="#fff" stroke="#222" stroke-width="1.5"/><path d="M1 10 Q1 1 10 1 Q19 1 19 10Z" fill="#e3350d"/><line x1="1" y1="10" x2="19" y2="10" stroke="#222" stroke-width="1.5"/><circle cx="10" cy="10" r="3.5" fill="#fff" stroke="#222" stroke-width="1.5"/><circle cx="10" cy="10" r="1.5" fill="#ddd"/></svg>`,
+  super:   `<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg" style="width:16px;height:16px;vertical-align:middle;display:inline-block"><circle cx="10" cy="10" r="9" fill="#fff" stroke="#222" stroke-width="1.5"/><path d="M1 10 Q1 1 10 1 Q19 1 19 10Z" fill="#2255cc"/><path d="M4 4 L7 10 L4 16" fill="none" stroke="#ffcc00" stroke-width="1.2" stroke-linecap="round"/><line x1="1" y1="10" x2="19" y2="10" stroke="#222" stroke-width="1.5"/><circle cx="10" cy="10" r="3.5" fill="#fff" stroke="#222" stroke-width="1.5"/><circle cx="10" cy="10" r="1.5" fill="#ddd"/></svg>`,
+  hyper:   `<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg" style="width:16px;height:16px;vertical-align:middle;display:inline-block"><circle cx="10" cy="10" r="9" fill="#aaa" stroke="#222" stroke-width="1.5"/><path d="M1 10 Q1 1 10 1 Q19 1 19 10Z" fill="#ffdd00"/><line x1="1" y1="10" x2="19" y2="10" stroke="#222" stroke-width="1.5"/><circle cx="10" cy="10" r="3.5" fill="#fff" stroke="#222" stroke-width="1.5"/><circle cx="10" cy="10" r="1.5" fill="#ddd"/></svg>`,
+  master:  `<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg" style="width:16px;height:16px;vertical-align:middle;display:inline-block"><circle cx="10" cy="10" r="9" fill="#fff" stroke="#222" stroke-width="1.5"/><path d="M1 10 Q1 1 10 1 Q19 1 19 10Z" fill="#8833cc"/><circle cx="7" cy="5" r="2" fill="#fff" stroke="#8833cc" stroke-width="0.8"/><path d="M5 7 L5 9 M9 7 L9 9" stroke="#fff" stroke-width="1" stroke-linecap="round"/><line x1="1" y1="10" x2="19" y2="10" stroke="#222" stroke-width="1.5"/><circle cx="10" cy="10" r="3.5" fill="#fff" stroke="#222" stroke-width="1.5"/><circle cx="10" cy="10" r="1.5" fill="#ddd"/></svg>`,
+};
+
+// ═══════════════════════════════════════════════
+//  DONNÉES POKÉMON — 4 niveaux de ball
+//  rarete: 'commun' | 'super' | 'hyper' | 'master'
+//  Pour les multi-cartes (évolis), on donne un id unique et plusieurs sprites
+// ═══════════════════════════════════════════════
+const ALL_POKEMON = [
+  // ── POKÉBALL (commun) ──────────────────────
+  { id:10,  nom:"Chenipan",    xp:50000,  rarete:"commun" },
+  { id:16,  nom:"Roucool",     xp:60000,  rarete:"commun" },
+  { id:39,  nom:"Rondoudou",   xp:70000,  rarete:"commun" },
+  { id:52,  nom:"Miaouss",     xp:80000,  rarete:"commun" },
+  { id:25,  nom:"Pikachu",     xp:100000, rarete:"commun" },
+  { id:74,  nom:"Racaillou",   xp:110000, rarete:"commun" },
+  { id:66,  nom:"Machoc",      xp:120000, rarete:"commun" },
+  { id:111, nom:"Rhinocorne",  xp:130000, rarete:"commun" },
+
+  // ── SUPERBALL (assez rare) ─────────────────
+  { id:12,  nom:"Papilusion",  xp:140000, rarete:"super"  },
+  { id:17,  nom:"Roucarnage",  xp:150000, rarete:"super"  },
+  { id:40,  nom:"Grodoudou",   xp:170000, rarete:"super"  },
+  { id:53,  nom:"Persian",     xp:180000, rarete:"super"  },
+  { id:26,  nom:"Raichu",      xp:190000, rarete:"super"  },
+  { id:76,  nom:"Grolem",      xp:210000, rarete:"super"  },
+  { id:68,  nom:"Mackogneur",  xp:220000, rarete:"super"  },
+  { id:112, nom:"Rhinoféros",  xp:230000, rarete:"super"  },
+  // évolutions de l'ancienne liste
+  { id:37,  nom:"Goupix",      xp:140000, rarete:"super"  },
+  { id:58,  nom:"Caninos",     xp:150000, rarete:"super"  },
+  { id:133, nom:"Évoli",       xp:160000, rarete:"super"  },
+  { id:92,  nom:"Fantominus",  xp:170000, rarete:"super"  },
+  { id:29,  nom:"Nidoran♀",   xp:180000, rarete:"super"  },
+  { id:63,  nom:"Abra",        xp:190000, rarete:"super"  },
+  { id:1,   nom:"Bulbizarre",  xp:200000, rarete:"super"  },
+  { id:7,   nom:"Carapuce",    xp:210000, rarete:"super"  },
+  { id:4,   nom:"Salamèche",   xp:220000, rarete:"super"  },
+
+  // ── HYPERBALL (rare) ───────────────────────
+  { id:38,  nom:"Feunard",     xp:250000, rarete:"hyper"  },
+  { id:59,  nom:"Arcanin",     xp:260000, rarete:"hyper"  },
+  // Évolis — 3 cartes séparées, même xp
+  { id:136, nom:"Pyroli",      xp:270000, rarete:"hyper"  },
+  { id:134, nom:"Aquali",      xp:270000, rarete:"hyper"  },
+  { id:196, nom:"Mentali",     xp:270000, rarete:"hyper"  },
+  { id:94,  nom:"Ectoplasma",  xp:280000, rarete:"hyper"  },
+  { id:34,  nom:"Nidoking",    xp:290000, rarete:"hyper"  },
+  { id:65,  nom:"Alakazam",    xp:300000, rarete:"hyper"  },
+  { id:3,   nom:"Florizarre",  xp:310000, rarete:"hyper"  },
+  { id:9,   nom:"Tortank",     xp:320000, rarete:"hyper"  },
+  // ancienne liste hyperrare → hyper
+  { id:143, nom:"Ronflex",     xp:240000, rarete:"hyper"  },
+  { id:131, nom:"Lokhlass",    xp:250000, rarete:"hyper"  },
+  { id:142, nom:"Ptéra",       xp:260000, rarete:"hyper"  },
+  { id:130, nom:"Léviator",    xp:280000, rarete:"hyper"  },
+  { id:149, nom:"Dracolosse",  xp:300000, rarete:"hyper"  },
+
+  // ── MASTERBALL (légendaire) ────────────────
+  { id:6,   nom:"Dracaufeu",   xp:340000, rarete:"master" },
+  { id:144, nom:"Artikodin",   xp:350000, rarete:"master" },
+  { id:146, nom:"Sulfura",     xp:360000, rarete:"master" },
+  { id:145, nom:"Électhor",    xp:370000, rarete:"master" },
+  { id:151, nom:"Mew",         xp:390000, rarete:"master" },
+  { id:150, nom:"Mewtwo",      xp:400000, rarete:"master" },
+];
+
+// ═══════════════════════════════════════════════
+//  BADGES Let's Go
+// ═══════════════════════════════════════════════
+const BADGES = [
+  { id:"roche",
+    nom:"Badge Roche", arene:"Argenta",
+    svg:`<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+      <polygon points="17,4 31,4 44,17 44,31 31,44 17,44 4,31 4,17" fill="#7a9080" stroke="#3a5040" stroke-width="3" stroke-linejoin="round"/>
+      <polygon points="19,9 29,9 39,19 39,29 29,39 19,39 9,29 9,19" fill="#9ab8a8"/>
+      <polygon points="21,14 27,14 34,21 34,27 27,34 21,34 14,27 14,21" fill="#b8d0c0"/>
+    </svg>`
+  },
+  { id:"cascade",
+    nom:"Badge Cascade", arene:"Azuria",
+    svg:`<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+      <path d="M24 4 C24 4 8 22 8 30 C8 39.5 15.2 45 24 45 C32.8 45 40 39.5 40 30 C40 22 24 4 24 4Z" fill="#38aaee" stroke="#1060a0" stroke-width="3"/>
+      <path d="M24 12 C24 12 14 24 14 30 C14 36 18 40 24 40" fill="none" stroke="#80d0ff" stroke-width="4" stroke-linecap="round"/>
+      <ellipse cx="19" cy="25" rx="3" ry="5" fill="white" opacity="0.35" transform="rotate(-10 19 25)"/>
+    </svg>`
+  },
+  { id:"foudre",
+    nom:"Badge Foudre", arene:"Carmin",
+    svg:`<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="24" cy="24" r="20" fill="#f0b800" stroke="#a07800" stroke-width="3"/>
+      <circle cx="24" cy="24" r="13" fill="#f8d040"/>
+      <path d="M28 6 L16 26 L24 26 L20 42 L34 20 L26 20 Z" fill="#a07800" stroke="#805000" stroke-width="1"/>
+    </svg>`
+  },
+  { id:"prisme",
+    nom:"Badge Prisme", arene:"Céladopole",
+    svg:`<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="24" cy="24" r="20" fill="#c040a0" stroke="#801070" stroke-width="3"/>
+      <circle cx="24" cy="24" r="7" fill="#e070c0" stroke="#801070" stroke-width="2"/>
+      <circle cx="24" cy="8"  r="4.5" fill="#ff4455" stroke="#cc1122" stroke-width="1.5"/>
+      <circle cx="36" cy="16" r="4.5" fill="#ff8800" stroke="#cc5500" stroke-width="1.5"/>
+      <circle cx="36" cy="32" r="4.5" fill="#44cc44" stroke="#228822" stroke-width="1.5"/>
+      <circle cx="24" cy="40" r="4.5" fill="#4488ff" stroke="#1144cc" stroke-width="1.5"/>
+      <circle cx="12" cy="32" r="4.5" fill="#aa44ff" stroke="#6600cc" stroke-width="1.5"/>
+      <circle cx="12" cy="16" r="4.5" fill="#ff66bb" stroke="#cc2288" stroke-width="1.5"/>
+    </svg>`
+  },
+  { id:"ame",
+    nom:"Badge Âme", arene:"Parmanie",
+    svg:`<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+      <path d="M24 42 C24 42 5 30 5 17 C5 10 10 5 17 5 C20.5 5 23 7 24 8 C25 7 27.5 5 31 5 C38 5 43 10 43 17 C43 30 24 42 24 42Z" fill="#ee4488" stroke="#aa0044" stroke-width="3"/>
+      <path d="M24 36 C24 36 11 26 11 18 C11 13 15 10 19 10 C21.5 10 23 12 24 13 C25 12 26.5 10 29 10 C33 10 37 13 37 18 C37 26 24 36 24 36Z" fill="#ff88bb"/>
+    </svg>`
+  },
+  { id:"marecage",
+    nom:"Badge Marécage", arene:"Safrania",
+    svg:`<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="24" cy="24" r="20" fill="#e8aa00" stroke="#a07000" stroke-width="3"/>
+      <circle cx="24" cy="24" r="13" fill="#f8c820"/>
+      <circle cx="24" cy="24" r="7"  fill="#e8aa00" stroke="#a07000" stroke-width="2"/>
+      <circle cx="24" cy="24" r="3"  fill="#c08800"/>
+    </svg>`
+  },
+  { id:"volcan",
+    nom:"Badge Volcan", arene:"Cramois'île",
+    svg:`<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+      <path d="M24 5 C20 5 12 12 9 20 C7 26 8 34 13 40 C16 43 20 45 24 45 C28 45 32 43 35 40 C40 34 41 26 39 20 C36 12 28 5 24 5Z" fill="#cc2200" stroke="#880000" stroke-width="3"/>
+      <path d="M24 12 C21 15 17 21 16 27 C20 22 22 27 24 32 C26 27 28 22 32 27 C31 21 27 15 24 12Z" fill="#ff5522"/>
+      <path d="M24 20 C22.5 22 21.5 26 22.5 30 C23.2 27 24 28 24.8 30 C25.5 26 24.5 22 24 20Z" fill="#ffcc00"/>
+    </svg>`
+  },
+  { id:"terre",
+    nom:"Badge Terre", arene:"Jadielle",
+    svg:`<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+      <path d="M10 38 L10 24 L16 16 L24 12 L32 16 L38 24 L38 38 Z" fill="#5a9830" stroke="#2a6010" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M16 38 L16 26 L24 20 L32 26 L32 38Z" fill="#3a7820"/>
+      <path d="M24 12 L24 20" stroke="#2a6010" stroke-width="2"/>
+      <ellipse cx="16" cy="14" rx="5" ry="3.5" fill="#88cc44" stroke="#2a6010" stroke-width="1.5" transform="rotate(-20 16 14)"/>
+      <ellipse cx="32" cy="14" rx="5" ry="3.5" fill="#88cc44" stroke="#2a6010" stroke-width="1.5" transform="rotate(20 32 14)"/>
+      <rect x="8" y="36" width="32" height="8" rx="3" fill="#6ab030" stroke="#2a6010" stroke-width="2"/>
+    </svg>`
+  },
+];const BADGE_XP = 150000;
+
+// ═══════════════════════════════════════════════
+//  ÉTAT
+// ═══════════════════════════════════════════════
+let currentTeam   = 1;
+let currentCat    = 'pokemon';
+let currentFilter = 'all';
+
+function emptyTeam() { return { pokemon:new Set(), badges:new Set(), bmHistory:[], bmTotal:0 }; }
+const teams = {};
+for (let t=1;t<=4;t++) teams[t] = emptyTeam();
+function T() { return teams[currentTeam]; }
+
+// ═══════════════════════════════════════════════
+//  HELPERS
+// ═══════════════════════════════════════════════
+function fmt(n)       { return n.toLocaleString('fr-FR'); }
+function fmtK(n)      { return (n/1000).toFixed(0)+'k'; }
+function sprite(id)   { return `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${id}.png`; }
+function spriteFb(id) { return `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png`; }
+
+function computeScore() {
+  const pokePts  = [...T().pokemon].reduce((s,id)=>s+ALL_POKEMON.find(p=>p.id===id).xp, 0);
+  const badgePts = T().badges.size * BADGE_XP;
+  return pokePts + badgePts + T().bmTotal;
+}
+
+// ═══════════════════════════════════════════════
+//  SYSTÈME SONORE — Web Audio API (aucun fichier externe)
+// ═══════════════════════════════════════════════
+const AC = new (window.AudioContext || window.webkitAudioContext)();
+
+function playSound(type) {
+  // Relancer le contexte si suspendu (politique navigateur)
+  if (AC.state === 'suspended') AC.resume();
+
+  const now = AC.currentTime;
+
+  if (type === 'commun') {
+    // Petit jingle montant — Pokémon commun
+    playJingle([523, 659, 784], [0, 0.12, 0.24], 0.18, 'sine', 0.25);
+
+  } else if (type === 'super') {
+    // Jingle plus ample — Superball
+    playJingle([523, 659, 784, 1047], [0, 0.1, 0.2, 0.3], 0.16, 'sine', 0.28);
+
+  } else if (type === 'hyper') {
+    // Montée rapide + accord — Hyperball
+    playJingle([659, 784, 988, 1319], [0, 0.09, 0.18, 0.27], 0.15, 'triangle', 0.3);
+    // Basse d'accompagnement
+    playNote(196, now + 0.05, 0.4, 'sine', 0.15);
+
+  } else if (type === 'master') {
+    // Fanfare légendaire — Masterball
+    playJingle([523, 659, 784, 988, 1319], [0, 0.08, 0.16, 0.24, 0.32], 0.13, 'triangle', 0.3);
+    playNote(261, now + 0.0,  0.5, 'sine', 0.18);
+    playNote(196, now + 0.15, 0.5, 'sine', 0.15);
+    // Shimmer final
+    setTimeout(() => playNote(2093, AC.currentTime, 0.25, 'sine', 0.08), 500);
+
+  } else if (type === 'badge') {
+    // Fanfare badge — accord majeur triomphant
+    playNote(523,  now,      0.6, 'triangle', 0.22);
+    playNote(659,  now,      0.6, 'triangle', 0.18);
+    playNote(784,  now,      0.6, 'triangle', 0.16);
+    playNote(1047, now,      0.6, 'triangle', 0.14);
+    playNote(523,  now+0.5,  0.4, 'sine',     0.20);
+    playNote(1047, now+0.5,  0.4, 'sine',     0.18);
+    playNote(1319, now+0.55, 0.5, 'sine',     0.16);
+
+  } else if (type === 'bonus') {
+    // Bonus — montée joyeuse
+    playJingle([784, 988, 1319, 1568], [0, 0.1, 0.2, 0.3], 0.14, 'sine', 0.22);
+
+  } else if (type === 'malus') {
+    // Malus — descente sombre
+    playJingle([392, 330, 277, 220], [0, 0.12, 0.24, 0.36], 0.18, 'sawtooth', 0.18);
+  }
+}
+
+function playNote(freq, startTime, duration, wave, gain) {
+  const osc  = AC.createOscillator();
+  const env  = AC.createGain();
+  osc.connect(env);
+  env.connect(AC.destination);
+  osc.type = wave;
+  osc.frequency.setValueAtTime(freq, startTime);
+  env.gain.setValueAtTime(0, startTime);
+  env.gain.linearRampToValueAtTime(gain, startTime + 0.02);
+  env.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+  osc.start(startTime);
+  osc.stop(startTime + duration);
+}
+
+function playJingle(freqs, delays, noteDur, wave, gainVal) {
+  const now = AC.currentTime;
+  freqs.forEach((f, i) => playNote(f, now + delays[i], noteDur + 0.1, wave, gainVal));
+}
+
+function floatXP(text, cls, btn) {
+  const el = document.createElement('div');
+  el.className = `float-xp ${cls}`;
+  el.textContent = text;
+  const r = btn.getBoundingClientRect();
+  el.style.left = (r.left + r.width/2 - 80)+'px';
+  el.style.top  = (r.top - 5)+'px';
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(), 1400);
+}
+
+// ═══════════════════════════════════════════════
+//  RENDER HUD
+// ═══════════════════════════════════════════════
+function renderHUD() {
+  const el = document.getElementById('scoreDisplay');
+  el.textContent = fmt(computeScore())+' XP';
+  el.classList.remove('pulse'); void el.offsetWidth; el.classList.add('pulse');
+
+  const counts = {commun:0,super:0,hyper:0,master:0};
+  [...T().pokemon].forEach(id=>{
+    const r = ALL_POKEMON.find(p=>p.id===id).rarete;
+    counts[r]++;
+  });
+  document.getElementById('hudStats').innerHTML = `
+    <div class="hud-stat">Pokémon <span>${T().pokemon.size}</span> · Badges <span>${T().badges.size}</span></div>
+    <div class="hud-stat">${BALL_SVG.commun}<span>${counts.commun}</span> ${BALL_SVG.super}<span>${counts.super}</span> ${BALL_SVG.hyper}<span>${counts.hyper}</span> ${BALL_SVG.master}<span>${counts.master}</span></div>
+  `;
+}
+
+// ═══════════════════════════════════════════════
+//  RENDER POKÉMON PANEL
+// ═══════════════════════════════════════════════
+function renderCaptured() {
+  const grid = document.getElementById('capturedGrid');
+  const list  = [...T().pokemon].map(id=>ALL_POKEMON.find(p=>p.id===id));
+  const shown = currentFilter==='all' ? list : list.filter(p=>p.rarete===currentFilter);
+  if (!shown.length) {
+    grid.innerHTML=`<div class="empty-screen"><div class="eb">⚫</div><p>Aucun Pokémon<br>capturé</p></div>`;
+    return;
+  }
+  grid.innerHTML = shown.map(p=>`
+    <div class="poke-card ${p.rarete}">
+      <div class="rarity-pip"></div>
+      <img class="poke-img" src="${sprite(p.id)}" alt="${p.nom}" onerror="this.src='${spriteFb(p.id)}'">
+      <div class="poke-name">${p.nom}</div>
+      <div class="poke-xp">${fmtK(p.xp)}</div>
+    </div>`).join('');
+}
+
+function renderPokeControls() {
+  const groups = [
+    { key:'commun', label:'Commun — Pokéball',      ball: BALL_SVG.commun },
+    { key:'super',  label:'Assez rare — Superball',  ball: BALL_SVG.super  },
+    { key:'hyper',  label:'Rare — Hyperball',         ball: BALL_SVG.hyper  },
+    { key:'master', label:'Légendaire — Masterball',  ball: BALL_SVG.master },
+  ];
+  document.getElementById('controlsScroll').innerHTML = groups.map(g=>`
+    <div class="rarity-group">
+      <div class="rarity-label ${g.key}">${g.ball} ${g.label}</div>
+      <div class="capture-grid">
+        ${ALL_POKEMON.filter(p=>p.rarete===g.key).map(p=>`
+          <button class="cap-btn ${p.rarete} ${T().pokemon.has(p.id)?'captured':''}"
+                  onclick="captureP(${p.id},this)">
+            <img class="cap-img" src="${sprite(p.id)}" alt="${p.nom}" onerror="this.src='${spriteFb(p.id)}'">
+            <div class="cap-name">${p.nom}</div>
+            <div class="cap-xp">${fmtK(p.xp)}</div>
+          </button>`).join('')}
+      </div>
+    </div>`).join('');
+}
+
+// ═══════════════════════════════════════════════
+//  RENDER BADGES
+// ═══════════════════════════════════════════════
+function renderBadges() {
+  document.getElementById('badgesGrid').innerHTML = BADGES.map(b=>`
+    <div class="badge-card ${T().badges.has(b.id)?'owned':''}" onclick="awardBadge('${b.id}',this)">
+      <div class="badge-svg">${b.svg}</div>
+      <div class="badge-name">${b.nom}</div>
+      <div class="badge-pts">150k XP</div>
+    </div>`).join('');
+  document.getElementById('badgeCount').textContent = T().badges.size;
+  document.getElementById('badgeXPDisplay').textContent = fmt(T().badges.size*BADGE_XP)+' XP';
+}
+
+function renderBadgeControls() {
+  document.getElementById('badgeCtrlGrid').innerHTML = BADGES.map(b=>`
+    <button class="badge-ctrl-btn ${T().badges.has(b.id)?'awarded':''}" onclick="awardBadge('${b.id}',this)">
+      <div class="badge-ctrl-svg">${b.svg}</div>
+      <div class="badge-ctrl-name">${b.nom}</div>
+      <div class="badge-ctrl-pts">150k</div>
+    </button>`).join('');
+}
+
+// ═══════════════════════════════════════════════
+//  RENDER BONUS/MALUS
+// ═══════════════════════════════════════════════
+function renderBMHistory() {
+  const h  = T().bmHistory;
+  const el = document.getElementById('bmHistory');
+  if (!h.length) { el.innerHTML='<div class="bm-empty">Aucun bonus/malus</div>'; return; }
+  el.innerHTML = [...h].reverse().map(e=>`
+    <div class="bm-entry ${e.type}">
+      <span>${e.type==='bonus'?'⭐ Bonus':'💀 Malus'}</span>
+      <span>${e.type==='bonus'?'+':'-'}${fmt(100000)} XP</span>
+    </div>`).join('');
+}
+
+// ═══════════════════════════════════════════════
+//  ACTIONS
+// ═══════════════════════════════════════════════
+function captureP(id, btn) {
+  if (T().pokemon.has(id)) return;
+  const p = ALL_POKEMON.find(x=>x.id===id);
+  T().pokemon.add(id);
+  playSound(p.rarete);
+  floatXP('+'+fmt(p.xp)+' XP', p.rarete, btn);
+  btn.classList.add('captured');
+  renderHUD(); renderCaptured();
+}
+
+function awardBadge(bid, btn) {
+  if (T().badges.has(bid)) return;
+  T().badges.add(bid);
+  playSound('badge');
+  floatXP('+'+fmt(BADGE_XP)+' XP', 'badge', btn);
+  renderHUD(); renderBadges(); renderBadgeControls();
+}
+
+function applyBM(type, btn) {
+  T().bmTotal += type==='bonus' ? 100000 : -100000;
+  T().bmHistory.push({type});
+  playSound(type);
+  floatXP((type==='bonus'?'+':'-')+fmt(100000)+' XP', type, btn);
+  renderHUD(); renderBMHistory();
+}
+
+// ═══════════════════════════════════════════════
+//  NAVIGATION
+// ═══════════════════════════════════════════════
+const CTRL_LABELS = {
+  pokemon:'CAPTURER UN POKÉMON', badges:'ATTRIBUER UN BADGE',
+  bonusmalus:'APPLIQUER BONUS / MALUS', dresseurs:'DRESSEURS'
+};
+
+function selectCat(cat, el) {
+  currentCat = cat;
+  document.querySelectorAll('.cat-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('panel-'+cat).classList.add('active');
+  document.querySelectorAll('.ctrl-panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('ctrl-'+cat).classList.add('active');
+  document.getElementById('ctrlTitle').textContent = CTRL_LABELS[cat];
+}
+
+function setFilter(f, el) {
+  currentFilter = f;
+  document.querySelectorAll('.filter-tab').forEach(t=>t.className='filter-tab');
+  el.classList.add('ft-'+f);
+  renderCaptured();
+}
+
+const TEAM_ORDER = [1,2,3,4];
+let teamsVisible = 2;
+
+function addTeam() {
+  if (teamsVisible >= 4) return;
+  teamsVisible++;
+  const btn = document.getElementById('tbtn'+teamsVisible);
+  btn.classList.remove('hidden');
+  if (teamsVisible >= 4) {
+    document.getElementById('teamAddBtn').classList.add('hidden');
+  }
+}
+
+function selectTeam(n, el) {
+  currentTeam = n;
+  document.querySelectorAll('.team-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  renderAll();
+}
+
+function resetTeam() {
+  if (!confirm('Réinitialiser l\'Équipe '+currentTeam+' ?')) return;
+  teams[currentTeam] = emptyTeam();
+  renderAll();
+}
+
+function renderAll() {
+  renderHUD();
+  renderCaptured();
+  renderPokeControls();
+  renderBadges();
+  renderBadgeControls();
+  renderBMHistory();
+}
+
+renderAll();
+
+// Injecter les balls dans les filter-tabs
+['commun','super','hyper','master'].forEach(k => {
+  const labels = {commun:'Poké', super:'Super', hyper:'Hyper', master:'Master'};
+  const el = document.getElementById('ft-'+k);
+  if (el) el.innerHTML = BALL_SVG[k] + ' ' + labels[k];
+});
+</script>
+</body>
+</html>
